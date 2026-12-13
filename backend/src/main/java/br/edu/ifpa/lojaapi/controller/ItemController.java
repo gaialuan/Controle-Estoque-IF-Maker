@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/itens")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "http://localhost:56038")
 public class ItemController {
 
     private final ItemRepository itemRepository;

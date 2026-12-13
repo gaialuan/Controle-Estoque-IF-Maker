@@ -49,7 +49,7 @@ Representa as entradas e saídas de materiais do estoque.
 Atributos:
 - `id`: identificador da movimentação.
 - `item`: item relacionado à movimentação.
-- `tipo`: tipo da movimentação (ENTRADA ou SAIDA).
+- `tipo`: tipo da movimentação (`ENTRADA` ou `SAIDA`).
 - `quantidade`: quantidade movimentada.
 - `data`: data da movimentação.
 - `responsavel`: pessoa responsável pela movimentação.
@@ -73,18 +73,20 @@ O Flyway é responsável pelas migrações versionadas do banco de dados, criand
 
 O Hibernate utiliza a configuração `ddl-auto=validate` para verificar a estrutura das tabelas.
 
-Nome do banco de dados: `lojaapi`.
+**Nome do banco de dados:** `lojaapi`.
 
 ## Autenticação da API
 
-A API utiliza autenticação HTTP Basic para operações de cadastro, edição e exclusão.
-
-Credenciais de demonstração:
-
-- **Usuário:** `admin`
-- **Senha:** `MakerLab2026!`
+A API utiliza autenticação HTTP Basic para proteger operações como cadastro, edição e exclusão.
 
 As consultas GET são públicas.
+
+**Credenciais de acesso à API:**
+
+- **Usuário:** `admin`
+- **Senha:** `ifpa2026`
+
+Essas credenciais são utilizadas pelo frontend para realizar operações protegidas na API.
 
 ## Como executar o projeto
 
@@ -99,7 +101,21 @@ Instale os seguintes programas:
 - IntelliJ IDEA ou outra IDE compatível com Java.
 - Visual Studio Code (recomendado para o frontend).
 
-### 2. Configurar o banco de dados
+### 2. Clonar o repositório
+
+No terminal, execute:
+
+```bash
+git clone https://github.com/gaialuan/Controle-Estoque-IF-Maker.git
+```
+
+Entre na pasta do projeto:
+
+```bash
+cd Controle-Estoque-IF-Maker
+```
+
+### 3. Configurar o banco de dados
 
 No PostgreSQL, crie um banco de dados chamado:
 
@@ -107,67 +123,79 @@ No PostgreSQL, crie um banco de dados chamado:
 CREATE DATABASE lojaapi;
 ```
 
-No backend, abra o arquivo `src/main/resources/application.properties` e configure os dados de conexão:
+No backend, abra o arquivo:
+
+`backend/src/main/resources/application.properties`
+
+Configure os dados de conexão com seu PostgreSQL:
 
 ```properties
+spring.application.name=lojaapi
+
 spring.datasource.url=jdbc:postgresql://localhost:5432/lojaapi
 spring.datasource.username=postgres
-spring.datasource.password=SUA_SENHA
+spring.datasource.password=Luangaia77
 
 spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.show-sql=true
 
+server.port=8080
+
 spring.flyway.enabled=true
 spring.flyway.locations=classpath:db/migration
-
-server.port=8080
 ```
 
-Substitua `SUA_SENHA` pela senha configurada no PostgreSQL.
+Configure a variável de ambiente `DB_PASSWORD` com a senha do usuário PostgreSQL antes de iniciar o backend.
+
+Não publique senhas do banco de dados ou outras credenciais pessoais no GitHub.
 
 O Flyway executará automaticamente as migrações ao iniciar o backend.
 
-### 3. Executar o backend
+### 4. Executar o backend
 
-A pasta do backend está localizada em:
+Entre na pasta do backend:
 
-`C:\Users\leaok\Downloads\Controle-Estoque-IF-Maker\backend`
+```bash
+cd backend
+```
 
-Abra essa pasta no IntelliJ IDEA.
-
-Execute a classe principal do Spring Boot ou utilize o terminal:
+No Windows PowerShell, execute:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
+Também é possível abrir a pasta `backend` no IntelliJ IDEA e executar a classe principal do Spring Boot.
+
 A API estará disponível em:
 
 `http://localhost:8080`
 
-### 4. Executar o frontend
+### 5. Executar o frontend
 
-A pasta do frontend está localizada em:
+Abra outro terminal e entre na pasta do frontend:
 
-`C:\Users\leaok\Downloads\Controle-Estoque-IF-Maker\frontend`
-
-Abra essa pasta no Visual Studio Code.
-
-No terminal, execute:
-
-```powershell
-npm.cmd install
+```bash
+cd frontend
 ```
 
-Depois, inicie o Angular:
+Instale as dependências:
 
-```powershell
-npm.cmd start
+```bash
+npm install
 ```
 
-O sistema estará disponível em:
+Inicie a aplicação Angular:
+
+```bash
+npm start
+```
+
+Por padrão, o Angular estará disponível em:
 
 `http://localhost:4200`
+
+Caso a porta esteja ocupada, o Angular poderá solicitar a utilização de outra porta. Nesse caso, utilize o endereço apresentado no terminal e verifique se ele está permitido nas configurações de CORS do backend.
 
 **Importante:** mantenha o backend e o frontend em execução para utilizar o sistema corretamente.
 

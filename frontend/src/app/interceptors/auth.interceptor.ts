@@ -6,7 +6,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const credenciais = btoa('admin:MakerLab2026!');
+  const credenciais = btoa('admin:ifpa2026');
 
   const requisicaoComAutenticacao = req.clone({
     setHeaders: {
