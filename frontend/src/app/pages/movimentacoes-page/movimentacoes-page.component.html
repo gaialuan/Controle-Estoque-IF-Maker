@@ -1,0 +1,333 @@
+
+<div class="pagina pagina-movimentacoes">
+
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Movimentações</h1>
+      <p class="descricao">
+        Acompanhe todas as entradas e saídas do estoque.
+      </p>
+    </div>
+  </header>
+
+  <!-- CARTÕES DE RESUMO -->
+  <section class="cards-resumo-movimentacoes">
+
+    <article class="card-movimentacao card-entrada">
+      <div class="icone-movimentacao">↙</div>
+      <div>
+        <p>Entradas</p>
+        <h2>{{ totalEntradas }}</h2>
+        <span>Unidades que entraram</span>
+      </div>
+    </article>
+
+    <article class="card-movimentacao card-saida">
+      <div class="icone-movimentacao">↗</div>
+      <div>
+        <p>Saídas</p>
+        <h2>{{ totalSaidas }}</h2>
+        <span>Unidades que saíram</span>
+      </div>
+    </article>
+
+    <article class="card-movimentacao card-saldo">
+      <div class="icone-movimentacao">=</div>
+      <div>
+        <p>Saldo</p>
+        <h2>{{ saldoMovimentacoes > 0 ? '+' : '' }}{{ saldoMovimentacoes }}</h2>
+        <span>Entradas menos saídas</span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- FILTRO ATIVO -->
+  <div class="filtro-ativo" *ngIf="itemFiltrado">
+    <span>
+      Filtrando por <strong>{{ itemFiltrado.nome }}</strong>
+    </span>
+
+    <button
+      type="button"
+      class="botao-remover-filtro"
+      (click)="limparFiltroItem()"
+    >
+      Remover filtro
+    </button>
+  </div>
+
+  <!-- ÁREA DA TABELA -->
+  <section class="secao-tabela secao-movimentacoes">
+
+    <div class="cabecalho-tabela">
+      <div>
+        <h3>Histórico de movimentações</h3>
+        <p class="descricao">
+          Consulte e gerencie as movimentações registradas.
+        </p>
+      </div>
+
+      <span class="contador-itens">
+        {{ movimentacoesFiltradas.length }}
+        {{ movimentacoesFiltradas.length === 1 ? 'registro' : 'registros' }}
+      </span>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filtros filtros-movimentacoes">
+
+      <div class="campo-filtro">
+        <label for="filtroItem">Filtrar por item</label>
+
+        <select id="filtroItem" [(ngModel)]="itemIdFiltro">
+          <option [ngValue]="null">Todos os itens</option>
+
+          <option *ngFor="let item of itens" [ngValue]="item.id">
+            {{ item.nome }}
+          </option>
+        </select>
+      </div>
+
+      <div class="campo-filtro">
+        <label for="filtroTipo">Tipo de movimentação</label>
+
+        <select id="filtroTipo" [(ngModel)]="tipoFiltro">
+          <option value="">Entradas e saídas</option>
+          <option value="entrada">Somente entradas</option>
+          <option value="saida">Somente saídas</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- TABELA -->
+    <div class="tabela-container">
+
+      <table *ngIf="movimentacoesFiltradas.length > 0; else vazio">
+
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Item</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Responsável</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let mov of movimentacoesFiltradas">
+
+            <td class="dado">
+              {{ mov.data }}
+            </td>
+
+            <td>
+              <strong class="nome-item-movimentacao">
+                {{ mov.itemNome }}
+              </strong>
+            </td>
+
+            <td>
+              <span
+                class="etiqueta"
+                [class.entrada]="mov.tipo === 'entrada'"
+                [class.saida]="mov.tipo === 'saida'"
+              >
+                <span class="ponto-etiqueta"></span>
+                {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+              </span>
+            </td>
+
+            <td>
+              <strong
+                class="quantidade-movimentacao"
+                [class.quantidade-entrada]="mov.tipo === 'entrada'"
+                [class.quantidade-saida]="mov.tipo === 'saida'"
+              >
+                {{ mov.tipo === 'entrada' ? '+' : '-' }}{{ mov.quantidade }}
+              </strong>
+            </td>
+
+            <td>
+              <span class="responsavel-movimentacao">
+                {{ mov.responsavel }}
+              </span>
+            </td>
+
+            <td>
+              <div class="acoes-movimentacao">
+
+                <button
+                  type="button"
+                  class="botao-acao botao-editar"
+                  (click)="iniciarEdicao(mov)"
+                  title="Editar movimentação"
+                >
+                  ✎ Editar
+                </button>
+
+                <button
+                  type="button"
+                  class="botao-acao botao-excluir"
+                  (click)="excluirMovimentacao(mov)"
+                  title="Excluir movimentação"
+                >
+                  × Excluir
+                </button>
+
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+
+      <ng-template #vazio>
+        <div class="estado-vazio">
+          <div class="icone-vazio">↔</div>
+          <h3>Nenhuma movimentação encontrada</h3>
+          <p>
+            Não existem registros para os filtros selecionados.
+          </p>
+        </div>
+      </ng-template>
+
+    </div>
+
+  </section>
+
+  <!-- MODAL DE EDIÇÃO -->
+  <div
+    class="modal-fundo"
+    *ngIf="movimentacaoEditando !== null"
+    (click)="cancelarEdicao()"
+  >
+
+    <section
+      class="modal-edicao-movimentacao"
+      (click)="$event.stopPropagation()"
+    >
+
+      <header class="modal-cabecalho">
+        <div>
+          <h2>Editar movimentação</h2>
+          <p>Atualize as informações deste registro.</p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-fechar-modal"
+          (click)="cancelarEdicao()"
+          aria-label="Fechar"
+        >
+          ×
+        </button>
+      </header>
+
+      <form (ngSubmit)="salvarEdicao()">
+
+        <div class="campo-modal">
+          <label for="editarItem">Item</label>
+
+          <select
+            id="editarItem"
+            name="itemId"
+            [(ngModel)]="formulario.itemId"
+            required
+          >
+            <option [ngValue]="null" disabled>
+              Selecione um item
+            </option>
+
+            <option *ngFor="let item of itens" [ngValue]="item.id">
+              {{ item.nome }}
+            </option>
+          </select>
+        </div>
+
+        <div class="linha-modal">
+
+          <div class="campo-modal">
+            <label for="editarTipo">Tipo</label>
+
+            <select
+              id="editarTipo"
+              name="tipo"
+              [(ngModel)]="formulario.tipo"
+              required
+            >
+              <option value="entrada">Entrada</option>
+              <option value="saida">Saída</option>
+            </select>
+          </div>
+
+          <div class="campo-modal">
+            <label for="editarQuantidade">Quantidade</label>
+
+            <input
+              id="editarQuantidade"
+              type="number"
+              name="quantidade"
+              [(ngModel)]="formulario.quantidade"
+              min="1"
+              required
+            >
+          </div>
+
+        </div>
+
+        <div class="campo-modal">
+          <label for="editarData">Data</label>
+
+          <input
+            id="editarData"
+            type="date"
+            name="data"
+            [(ngModel)]="formulario.data"
+            required
+          >
+        </div>
+
+        <div class="campo-modal">
+          <label for="editarResponsavel">Responsável</label>
+
+          <input
+            id="editarResponsavel"
+            type="text"
+            name="responsavel"
+            [(ngModel)]="formulario.responsavel"
+            placeholder="Nome do responsável"
+            required
+          >
+        </div>
+
+        <footer class="modal-acoes">
+
+          <button
+            type="button"
+            class="botao-cancelar-modal"
+            (click)="cancelarEdicao()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="botao-salvar-modal"
+          >
+            Salvar alterações
+          </button>
+
+        </footer>
+
+      </form>
+
+    </section>
+
+  </div>
+
+</div>

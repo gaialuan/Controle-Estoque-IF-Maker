@@ -1,0 +1,330 @@
+
+<div class="pagina pagina-estoque">
+
+  <header class="cabecalho-pagina">
+    <div>
+      <h1>Estoque</h1>
+      <p class="descricao">Materiais e equipamentos disponíveis no laboratório.</p>
+    </div>
+
+    <button
+      type="button"
+      class="botao-primario botao-novo-item"
+      (click)="abrirNovoItem()"
+      *ngIf="!mostrarFormularioItem">
+      + Novo item
+    </button>
+  </header>
+
+  <!-- Cartões de resumo -->
+  <section class="cards-resumo">
+
+    <article class="card-resumo">
+      <div class="card-icone">📦</div>
+      <div>
+        <p>Itens cadastrados</p>
+        <h2>{{ totalItens }}</h2>
+        <span>em {{ categorias.length }} categorias</span>
+      </div>
+    </article>
+
+    <article class="card-resumo">
+      <div class="card-icone">📊</div>
+      <div>
+        <p>Unidades em estoque</p>
+        <h2>{{ totalUnidades }}</h2>
+        <span>soma de todos os itens</span>
+      </div>
+    </article>
+
+    <article class="card-resumo card-alerta">
+      <div class="card-icone">⚠️</div>
+      <div>
+        <p>Abaixo do mínimo</p>
+        <h2>{{ totalAbaixoDoMinimo }}</h2>
+        <span>
+          {{ totalAbaixoDoMinimo === 0
+            ? 'Tudo dentro do esperado'
+            : 'Precisam de reposição' }}
+        </span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Aviso de estoque baixo -->
+  <div class="resumo" *ngIf="totalAbaixoDoMinimo > 0">
+    <span class="marcador"></span>
+    {{ totalAbaixoDoMinimo }}
+    {{ totalAbaixoDoMinimo === 1 ? 'item está' : 'itens estão' }}
+    abaixo da quantidade mínima.
+  </div>
+
+  <!-- Formulário de cadastro e edição -->
+  <form
+    class="item-form"
+    (ngSubmit)="salvarItem()"
+    *ngIf="mostrarFormularioItem">
+
+    <h3>{{ itemEmEdicao ? 'Editar item' : 'Cadastrar novo item' }}</h3>
+
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input id="nome" type="text" [(ngModel)]="nome" name="nome" required>
+    </div>
+
+    <div class="campo">
+      <label for="categoria">Categoria</label>
+      <input id="categoria" type="text" [(ngModel)]="categoria" name="categoria" required>
+    </div>
+
+    <div class="linha">
+      <div class="campo">
+        <label for="quantidadeDisponivel">Quantidade disponível</label>
+        <input
+          id="quantidadeDisponivel"
+          type="number"
+          min="0"
+          [(ngModel)]="quantidadeDisponivel"
+          name="quantidadeDisponivel"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="quantidadeMinima">Quantidade mínima</label>
+        <input
+          id="quantidadeMinima"
+          type="number"
+          min="0"
+          [(ngModel)]="quantidadeMinima"
+          name="quantidadeMinima"
+          required>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="localizacao">Localização</label>
+      <input
+        id="localizacao"
+        type="text"
+        [(ngModel)]="localizacao"
+        name="localizacao"
+        required>
+    </div>
+
+    <div class="acoes-form acoes-form-estoque">
+      <button type="submit" class="botao-salvar-estoque">
+        {{ itemEmEdicao ? 'Salvar alterações' : 'Cadastrar item' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="cancelarFormularioItem()"
+        class="botao-cancelar-estoque">
+        Cancelar
+      </button>
+    </div>
+  </form>
+
+  <!-- Tabela de materiais -->
+  <section class="secao-tabela">
+
+    <div class="cabecalho-tabela">
+      <div>
+        <h3>Materiais cadastrados</h3>
+        <p class="descricao">Consulte e gerencie os itens do laboratório.</p>
+      </div>
+
+      <div class="filtro">
+        <label for="filtroCategoria">Categoria</label>
+        <select
+          id="filtroCategoria"
+          [(ngModel)]="categoriaFiltro"
+          name="categoriaFiltro">
+          <option value="">Todas as categorias</option>
+          <option *ngFor="let cat of categorias" [value]="cat">
+            {{ cat }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="contador-itens">
+      {{ itensFiltrados.length }}
+      {{ itensFiltrados.length === 1 ? 'item' : 'itens' }}
+    </div>
+
+    <div class="tabela-container">
+      <table *ngIf="itensFiltrados.length > 0; else vazio">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Categoria</th>
+            <th>Disponível</th>
+            <th>Mínimo</th>
+            <th>Localização</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr
+            *ngFor="let item of itensFiltrados"
+            [class.alerta]="abaixoDoMinimo(item)">
+
+            <td>
+              <div class="identificacao-item">
+                <span class="iniciais-item">
+                  {{ iniciaisItem(item.nome) }}
+                </span>
+                <strong>{{ item.nome }}</strong>
+              </div>
+            </td>
+
+            <td>{{ item.categoria }}</td>
+
+            <td class="dado">
+              {{ item.quantidadeDisponivel }}
+              <span *ngIf="abaixoDoMinimo(item)" class="selo">
+                abaixo do mínimo
+              </span>
+            </td>
+
+            <td class="dado">{{ item.quantidadeMinima }}</td>
+            <td class="dado">{{ item.localizacao }}</td>
+
+            <td class="acoes acoes-estoque">
+              <button
+                type="button"
+                class="botao-acao botao-movimentar"
+                (click)="abrirMovimentacao(item)"
+                title="Registrar movimentação">
+                ↔ Movimentar
+              </button>
+
+              <button
+                type="button"
+                class="botao-acao botao-historico"
+                (click)="verHistorico(item)"
+                title="Ver histórico">
+                ◷ Histórico
+              </button>
+
+              <button
+                type="button"
+                class="botao-acao botao-editar-estoque"
+                (click)="editarItem(item)"
+                title="Editar">
+                ✎ Editar
+              </button>
+
+              <button
+                type="button"
+                class="botao-acao botao-excluir-estoque"
+                (click)="excluirItem(item)"
+                title="Excluir">
+                × Excluir
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #vazio>
+      <p class="vazio">Nenhum item encontrado para o filtro selecionado.</p>
+    </ng-template>
+
+  </section>
+
+  <!-- Modal de movimentação -->
+  <div
+    class="overlay overlay-estoque"
+    *ngIf="itemParaMovimentar"
+    (click)="cancelarMovimentacao()">
+
+    <form
+      class="mov-form modal-movimentacao-estoque"
+      (ngSubmit)="registrarMovimentacao()"
+      (click)="$event.stopPropagation()">
+
+      <header class="modal-cabecalho-estoque">
+        <div>
+          <h3>Registrar movimentação</h3>
+          <p>Registre uma entrada ou saída do estoque.</p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-fechar-estoque"
+          (click)="cancelarMovimentacao()"
+          aria-label="Fechar">
+          ×
+        </button>
+      </header>
+
+      <p class="item-alvo">{{ itemParaMovimentar.nome }}</p>
+
+      <p class="disponivel">
+        Disponível atual:
+        <span class="dado">{{ itemParaMovimentar.quantidadeDisponivel }}</span>
+      </p>
+
+      <div class="campo">
+        <label for="tipoMov">Tipo</label>
+        <select id="tipoMov" [(ngModel)]="tipoMovimentacao" name="tipoMov">
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="quantidadeMov">Quantidade</label>
+        <input
+          id="quantidadeMov"
+          type="number"
+          min="1"
+          [(ngModel)]="quantidadeMovimentacao"
+          name="quantidadeMov"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="dataMov">Data</label>
+        <input
+          id="dataMov"
+          type="date"
+          [(ngModel)]="dataMovimentacao"
+          name="dataMov"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="responsavelMov">Responsável</label>
+        <input
+          id="responsavelMov"
+          type="text"
+          [(ngModel)]="responsavelMovimentacao"
+          name="responsavelMov"
+          placeholder="Nome do responsável"
+          required>
+      </div>
+
+      <div class="acoes-form acoes-form-estoque">
+        <button type="submit" class="botao-salvar-estoque">
+          Registrar
+        </button>
+
+        <button
+          type="button"
+          (click)="cancelarMovimentacao()"
+          class="botao-cancelar-estoque">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>

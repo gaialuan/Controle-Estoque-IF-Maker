@@ -1,0 +1,17 @@
+# Java / Spring Boot
+backend/target/
+backend/.idea/
+*.class
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
